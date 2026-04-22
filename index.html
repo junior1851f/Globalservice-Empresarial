@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Globalservice - Sistema de Remanejamento</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .transition-all { transition: all 0.2s ease; }
+    button:active { transform: scale(0.97); }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-purple-700 via-pink-500 to-blue-600 min-h-screen flex items-center justify-center p-4">
+
+<div id="app" class="w-full max-w-4xl">
+
+  <!-- TELA DE LOGIN -->
+  <div id="loginScreen" class="bg-white shadow-2xl rounded-2xl p-6 backdrop-blur-sm">
+    <img src="logo.jpg" alt="Global Service" class="mx-auto mb-3 w-40 h-auto">
+    <h1 class="text-3xl font-bold text-center text-blue-700">Globalservice</h1>
+    <p class="text-center text-gray-600 mb-6">Sistema de Remanejamento</p>
+    <input id="username" type="text" placeholder="Usuário" class="w-full p-3 mb-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500">
+    <input id="password" type="password" placeholder="Senha" class="w-full p-3 mb-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500">
+    <button onclick="login()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold p-3 rounded-xl transition-all shadow-md">
+      Entrar
+    </button>
+  </div>
+
+  <!-- TELA PRINCIPAL (HOME) -->
+  <div id="homeScreen" class="hidden bg-white shadow-2xl rounded-2xl p-6">
+    <div class="flex justify-between items-start mb-4">
+      <div class="flex items-center gap-3">
+        <img src="logo.jpg" alt="Global Service" class="w-14 h-14 object-contain">
+        <h1 class="text-3xl font-bold text-blue-700">Globalservice</h1>
+      </div>
+      <button onclick="logout()" class="text-red-500 hover:text-red-700 text-sm font-semibold bg-gray-100 px-3 py-1 rounded-full">Sair</button>
+    </div>
+    <p id="welcome" class="mt-2 text-gray-700 text-lg"></p>
+    <p class="italic text-gray-500 mb-8">TRANSFORMANDO DESAFIOS EM SOLUÇÕES</p>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+      <button onclick="showForm()" class="bg-orange-500 hover:bg-orange-600 text-white font-bold px-6 py-4 rounded-xl shadow-lg transition-all flex items-center justify-center gap-2">
+        📝 NOVO REMANEJAMENTO
+      </button>
+      <button onclick="showHistorico()" class="bg-blue-500 hover:bg-blue-600 text-white font-bold px-6 py-4 rounded-xl shadow-lg transition-all flex items-center justify-center gap-2">
+        📋 HISTÓRICO
+      </button>
+      <button onclick="showConfiguracoes()" class="bg-gray-700 hover:bg-gray-800 text-white font-bold px-6 py-4 rounded-xl shadow-lg transition-all flex items-center justify-center gap-2">
+        ⚙️ CONFIGURAÇÕES
+      </button>
+    </div>
+  </div>
+
+  <!-- TELA DO FORMULÁRIO -->
+  <div id="formScreen" class="hidden bg-white shadow-2xl rounded-2xl p-6">
+    <div class="flex justify-between items-center mb-5">
+      <h2 class="text-2xl font-bold text-blue-700">Novo Remanejamento</h2>
+      <button onclick="backToHome()" class="text-gray-500 hover:text-gray-800 bg-gray-100 px-3 py-1 rounded-full">✕ Voltar</button>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-sm font-semibold text-gray-700">DRT *</label>
+        <input id="drt" placeholder="Número do DRT" class="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-400">
+      </div>
+      <div>
+        <label class="block text-sm font-semibold text-gray-700">Nome completo *</label>
+        <input id="nome" placeholder="Nome do funcionário" class="w-full p-2 border border-gray-300 rounded-lg">
+      </div>
+      <div>
+        <label class="block text-sm font-semibold text-gray-700">Origem *</label>
+        <input id="origem" placeholder="Local atual" class="w-full p-2 border border-gray-300 rounded-lg">
+      </div>
+      <div>
+        <label class="block text-sm font-semibold text-gray-700">Destino *</label>
+        <input id="destino" placeholder="Local de destino" class="w-full p-2 border border-gray-300 rounded-lg">
+      </div>
+      <div>
+        <label class="block text-sm font-semibold text-gray-700">Fiscal responsável *</label>
+        <input id="fiscal" placeholder="Nome do fiscal" class="w-full p-2 border border-gray-300 rounded-lg">
+      </div>
+      <div>
+        <label class="block text-sm font-semibold text-gray-700">Data do serviço *</label>
+        <input id="data" type="date" class="w-full p-2 border border-gray-300 rounded-lg">
+      </div>
+      <div>
+        <label class="block text-sm font-semibold text-gray-700">Data de folga *</label>
+        <input id="folga" type="date" class="w-full p-2 border border-gray-300 rounded-lg">
+      </div>
+      <div>
+        <label class="block text-sm font-semibold text-gray-700">Escala *</label>
+        <select id="escala" class="w-full p-2 border border-gray-300 rounded-lg bg-white">
+          <option value="">Selecione a escala</option>
+          <option value="12x36">12x36</option>
+          <option value="5x2">5x2</option>
+          <option value="6x1">6x1</option>
+        </select>
+      </div>
+      <div class="md:col-span-2">
+        <label class="block text-sm font-semibold text-gray-700">Motivo do remanejamento *</label>
+        <input id="motivo" placeholder="Descreva o motivo" class="w-full p-2 border border-gray-300 rounded-lg">
+      </div>
+    </div>
+
+    <button onclick="enviarWhatsApp()" class="mt-6 w-full bg-green-600 hover:bg-green-700 text-white font-bold p-3 rounded-xl transition-all shadow-md">
+      📱 Enviar para WhatsApp & Salvar
+    </button>
+  </div>
+
+  <!-- TELA DE HISTÓRICO -->
+  <div id="historicoScreen" class="hidden bg-white shadow-2xl rounded-2xl p-6">
+    <div class="flex justify-between items-center mb-4">
+      <h2 class="text-2xl font-bold text-blue-700">Histórico de Remanejamentos</h2>
+      <button onclick="backToHome()" class="text-gray-500 hover:text-gray-800 bg-gray-100 px-3 py-1 rounded-full">✕ Voltar</button>
+    </div>
+    <div id="listaHistorico" class="max-h-96 overflow-y-auto space-y-3 pr-1">
+      <p class="text-gray-500 text-center">Carregando histórico...</p>
+    </div>
+    <button onclick="limparHistorico()" class="mt-5 w-full bg-red-600 hover:bg-red-700 text-white font-bold p-3 rounded-xl transition-all shadow-md">
+      🗑️ Limpar todo o histórico
+    </button>
+  </div>
+
+  <!-- TELA DE CONFIGURAÇÕES -->
+  <div id="configScreen" class="hidden bg-white shadow-2xl rounded-2xl p-6">
+    <div class="flex justify-between items-center mb-5">
+      <h2 class="text-2xl font-bold text-blue-700">Configurações</h2>
+      <button onclick="backToHome()" class="text-gray-500 hover:text-gray-800 bg-gray-100 px-3 py-1 rounded-full">✕ Voltar</button>
+    </div>
+
+    <div class="mb-8 p-5 bg-gray-50 rounded-xl shadow-inner">
+      <h3 class="text-xl font-bold text-gray-800 mb-3 flex items-center gap-2">👥 Gerenciar Usuários</h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-semibold text-gray-700">Novo usuário</label>
+          <input type="text" id="novoUsuarioConfig" placeholder="Nome de usuário" class="w-full p-2 border rounded-lg">
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-gray-700">Senha (4-6 dígitos/letras)</label>
+          <input type="password" id="novaSenhaConfig" placeholder="Senha" class="w-full p-2 border rounded-lg">
+        </div>
+      </div>
+      <button onclick="cadastrarUsuarioConfig()" class="mt-3 bg-green-600 hover:bg-green-700 text-white px-5 py-2 rounded-lg transition-all shadow">
+        ➕ Cadastrar novo usuário
+      </button>
+
+      <div class="mt-6">
+        <h4 class="font-bold text-gray-700 mb-2">Usuários existentes:</h4>
+        <ul id="listaUsuarios" class="mt-2 space-y-2 text-sm"></ul>
+        <p class="text-xs text-gray-400 mt-2">🔒 Excluir usuários requer a chave mestra (não visível na tela).</p>
+      </div>
+    </div>
+
+    <div class="p-5 bg-gray-50 rounded-xl shadow-inner">
+      <h3 class="text-xl font-bold text-gray-800 mb-3 flex items-center gap-2">📱 Número do WhatsApp</h3>
+      <p class="text-sm text-gray-600 mb-2">Número atual: <span id="numeroAtualConfig" class="font-mono font-bold bg-white px-2 py-1 rounded"></span></p>
+      <div class="flex flex-col sm:flex-row gap-3">
+        <input type="text" id="novoWhatsAppConfig" placeholder="Novo número com DDD (ex: 5592992926772)" class="flex-1 p-2 border rounded-lg">
+        <button onclick="solicitarAlteracaoWhatsApp()" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-lg transition-all shadow">
+          Alterar número
+        </button>
+      </div>
+      <p class="text-xs text-gray-500 mt-2">🔐 Para alterar o número, é necessário informar a chave mestra.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+const MASTER_KEY = "1851";
+
+let usuarioLogado = "";
+let numeroWhatsApp = "5592992926772";
+
+function inicializarSistema() {
+  let savedNumber = localStorage.getItem("whatsappNumber");
+  if (savedNumber) numeroWhatsApp = savedNumber;
+
+  let users = localStorage.getItem("users");
+  if (!users) {
+    let usuariosPadrao = [
+      { username: "admin", password: "1851" },
+      { username: "globalservice", password: "1234" }
+    ];
+    localStorage.setItem("users", JSON.stringify(usuariosPadrao));
+  }
+
+  let historico = localStorage.getItem("historico");
+  if (!historico) {
+    localStorage.setItem("historico", JSON.stringify([]));
+  }
+}
+
+function login() {
+  let user = document.getElementById("username").value.trim();
+  let pass = document.getElementById("password").value;
+  if (!user || !pass) { alert("Preencha usuário e senha!"); return; }
+  let users = JSON.parse(localStorage.getItem("users")) || [];
+  let usuarioValido = users.find(u => u.username === user && u.password === pass);
+  if (!usuarioValido) { alert("Usuário ou senha inválidos!"); return; }
+  usuarioLogado = user;
+  document.getElementById("loginScreen").classList.add("hidden");
+  document.getElementById("homeScreen").classList.remove("hidden");
+  document.getElementById("welcome").innerText = "Bem-vindo(a), " + user;
+}
+
+function logout() {
+  usuarioLogado = "";
+  document.getElementById("homeScreen").classList.add("hidden");
+  document.getElementById("formScreen").classList.add("hidden");
+  document.getElementById("historicoScreen").classList.add("hidden");
+  document.getElementById("configScreen").classList.add("hidden");
+  document.getElementById("loginScreen").classList.remove("hidden");
+  document.getElementById("username").value = "";
+  document.getElementById("password").value = "";
+}
+
+function showConfiguracoes() {
+  document.getElementById("homeScreen").classList.add("hidden");
+  document.getElementById("configScreen").classList.remove("hidden");
+  atualizarListaUsuarios();
+  document.getElementById("numeroAtualConfig").innerText = numeroWhatsApp;
+}
+
+function atualizarListaUsuarios() {
+  let users = JSON.parse(localStorage.getItem("users")) || [];
+  let lista = document.getElementById("listaUsuarios");
+  if (users.length === 0) { lista.innerHTML = "<li class='text-gray-500'>Nenhum usuário cadastrado</li>"; return; }
+  lista.innerHTML = "";
+  users.forEach(user => {
+    const li = document.createElement("li");
+    li.className = "flex justify-between items-center bg-white p-2 rounded-lg border border-gray-200 shadow-sm";
+    const nomeSpan = document.createElement("span");
+    nomeSpan.className = "font-medium text-gray-800";
+    nomeSpan.innerText = user.username;
+    const btnExcluir = document.createElement("button");
+    btnExcluir.innerText = "Excluir";
+    btnExcluir.className = "bg-red-500 hover:bg-red-600 text-white text-xs px-3 py-1 rounded-full transition-all";
+    btnExcluir.onclick = (function(username) { return function() { excluirUsuario(username); }; })(user.username);
+    li.appendChild(nomeSpan);
+    li.appendChild(btnExcluir);
+    lista.appendChild(li);
+  });
+}
+
+function excluirUsuario(username) {
+  if (username === "admin") { alert("❌ O usuário 'admin' não pode ser excluído por razões de segurança."); return; }
+  let isSelf = (username === usuarioLogado);
+  let confirmMsg = isSelf
+    ? `ATENÇÃO: Você está prestes a excluir seu próprio usuário "${username}". Isso encerrará sua sessão. Deseja continuar?`
+    : `Tem certeza que deseja excluir o usuário "${username}"? Esta ação é irreversível.`;
+  if (!confirm(confirmMsg)) return;
+  let chaveInformada = prompt("🔐 OPERAÇÃO RESTRITA\nDigite a CHAVE MASTRA para excluir este usuário:");
+  if (chaveInformada !== MASTER_KEY) { alert("Chave mestra incorreta! Exclusão cancelada."); return; }
+  let users = JSON.parse(localStorage.getItem("users")) || [];
+  let newUsers = users.filter(u => u.username !== username);
+  if (newUsers.length === users.length) { alert("Usuário não encontrado."); return; }
+  localStorage.setItem("users", JSON.stringify(newUsers));
+  alert(`✅ Usuário "${username}" excluído com sucesso.`);
+  if (isSelf) { alert("Sua conta foi removida. Você será desconectado."); logout(); }
+  else { atualizarListaUsuarios(); }
+}
+
+function cadastrarUsuarioConfig() {
+  let novoUser = document.getElementById("novoUsuarioConfig").value.trim();
+  let novaSenha = document.getElementById("novaSenhaConfig").value;
+  if (!novoUser || !novaSenha) { alert("Preencha usuário e senha!"); return; }
+  if (novaSenha.length < 4 || novaSenha.length > 6) { alert("Senha deve ter entre 4 e 6 caracteres!"); return; }
+  let users = JSON.parse(localStorage.getItem("users")) || [];
+  if (users.find(u => u.username === novoUser)) { alert("Usuário já existe!"); return; }
+  users.push({ username: novoUser, password: novaSenha });
+  localStorage.setItem("users", JSON.stringify(users));
+  alert(`✅ Usuário ${novoUser} cadastrado com sucesso!`);
+  document.getElementById("novoUsuarioConfig").value = "";
+  document.getElementById("novaSenhaConfig").value = "";
+  atualizarListaUsuarios();
+}
+
+function solicitarAlteracaoWhatsApp() {
+  let novoNumero = document.getElementById("novoWhatsAppConfig").value.trim();
+  if (!novoNumero) { alert("Digite um número válido!"); return; }
+  novoNumero = novoNumero.replace(/\D/g, '');
+  if (novoNumero.length < 10) { alert("Número inválido! Digite com DDD (ex: 5592992926772)"); return; }
+  let chave = prompt("🔐 ALTERAÇÃO SEGURA\nDigite a chave mestra para alterar o número do WhatsApp:");
+  if (chave !== MASTER_KEY) { alert("Chave mestra incorreta! Operação cancelada."); return; }
+  numeroWhatsApp = novoNumero;
+  localStorage.setItem("whatsappNumber", numeroWhatsApp);
+  document.getElementById("numeroAtualConfig").innerText = numeroWhatsApp;
+  document.getElementById("novoWhatsAppConfig").value = "";
+  alert(`📱 Número do WhatsApp alterado para: ${numeroWhatsApp}`);
+}
+
+function showForm() {
+  document.getElementById("homeScreen").classList.add("hidden");
+  document.getElementById("formScreen").classList.remove("hidden");
+  document.querySelectorAll("#formScreen input").forEach(i => i.value = "");
+  document.getElementById("escala").value = "";
+}
+
+function showHistorico() {
+  document.getElementById("homeScreen").classList.add("hidden");
+  document.getElementById("historicoScreen").classList.remove("hidden");
+  carregarHistorico();
+}
+
+function backToHome() {
+  document.getElementById("formScreen").classList.add("hidden");
+  document.getElementById("historicoScreen").classList.add("hidden");
+  document.getElementById("configScreen").classList.add("hidden");
+  document.getElementById("homeScreen").classList.remove("hidden");
+}
+
+function carregarHistorico() {
+  let historico = JSON.parse(localStorage.getItem("historico")) || [];
+  let container = document.getElementById("listaHistorico");
+  if (historico.length === 0) { container.innerHTML = '<p class="text-gray-500 text-center py-4">Nenhum remanejamento registrado ainda.</p>'; return; }
+  let historicoOrdenado = [...historico].reverse();
+  container.innerHTML = "";
+  historicoOrdenado.forEach(item => {
+    let card = document.createElement("div");
+    card.className = "border-l-4 border-blue-500 bg-gray-50 p-4 rounded-lg shadow-sm hover:shadow transition";
+    card.innerHTML = `
+      <div class="text-xs text-gray-500 mb-1">📅 ${item.dataEnvio} | Solicitante: ${item.solicitante}</div>
+      <div class="font-bold text-gray-800">${item.nome} (DRT: ${item.drt})</div>
+      <div class="text-sm">📍 ${item.origem} → ${item.destino}</div>
+      <div class="text-sm">👤 Fiscal: ${item.fiscal} | Data serviço: ${item.data}</div>
+      <div class="text-sm">📆 Data folga: ${item.folga} | Escala: ${item.escala || '-'}</div>
+      <div class="text-sm">📝 Motivo: ${item.motivo}</div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function limparHistorico() {
+  if (confirm("⚠️ Tem certeza que deseja limpar TODO o histórico? Essa ação não pode ser desfeita.")) {
+    localStorage.setItem("historico", JSON.stringify([]));
+    carregarHistorico();
+    alert("Histórico limpo com sucesso!");
+  }
+}
+
+function salvarNoHistorico(dados) {
+  let historico = JSON.parse(localStorage.getItem("historico")) || [];
+  let registro = { ...dados, solicitante: usuarioLogado, timestamp: Date.now(), dataEnvio: new Date().toLocaleString("pt-BR") };
+  historico.push(registro);
+  localStorage.setItem("historico", JSON.stringify(historico));
+}
+
+function enviarWhatsApp() {
+  let drt = document.getElementById("drt").value.trim();
+  let nome = document.getElementById("nome").value.trim();
+  let origem = document.getElementById("origem").value.trim();
+  let destino = document.getElementById("destino").value.trim();
+  let fiscal = document.getElementById("fiscal").value.trim();
+  let data = document.getElementById("data").value;
+  let folga = document.getElementById("folga").value;
+  let escala = document.getElementById("escala").value;
+  let motivo = document.getElementById("motivo").value.trim();
+
+  if (!drt || !nome || !origem || !destino || !fiscal || !data || !folga || !escala || !motivo) {
+    alert("❌ Preencha todos os campos!");
+    return;
+  }
+
+  let agora = new Date().toLocaleString("pt-BR");
+
+  let mensagem =
+`🔄 *REMANEJAMENTO DE FUNCIONÁRIO*
+👤 *Solicitante:* ${usuarioLogado}
+📅 *Data/Hora:* ${agora}
+
+👨‍💼 *DADOS DO FUNCIONÁRIO*
+
+• DRT: ${drt}
+• Nome: ${nome}
+• ORIGEM: ${origem}
+• DESTINO: ${destino}
+• FISCAL: ${fiscal}
+• DATA DO SERVIÇO: ${data}
+• DATA DE FOLGA: ${folga}
+• ESCALA: ${escala}
+• MOTIVO: ${motivo}
+
+---
+*Globalservice - Sistema de Remanejamento*`;
+
+  let url = `https://wa.me/${numeroWhatsApp}?text=${encodeURIComponent(mensagem)}`;
+
+  let dadosRemanejamento = { drt, nome, origem, destino, fiscal, data, folga, escala, motivo };
+  salvarNoHistorico(dadosRemanejamento);
+
+  window.open(url, "_blank");
+  alert("✅ Remanejamento registrado no histórico e enviado para o WhatsApp!");
+
+  document.querySelectorAll("#formScreen input").forEach(i => i.value = "");
+  document.getElementById("escala").value = "";
+  backToHome();
+}
+
+inicializarSistema();
+
+window.addEventListener("load", () => {
+  if (usuarioLogado === "") {
+    document.getElementById("loginScreen").classList.remove("hidden");
+    document.getElementById("homeScreen").classList.add("hidden");
+    document.getElementById("formScreen").classList.add("hidden");
+    document.getElementById("historicoScreen").classList.add("hidden");
+    document.getElementById("configScreen").classList.add("hidden");
+  }
+});
+</script>
+</body>
+</html>
